@@ -1,7 +1,12 @@
 from rest_framework import status
 from rest_framework.test import APITestCase
 
+from bs4 import BeautifulSoup
+
+from django.test import SimpleTestCase
+
 from .models import Product
+from .scrapers.kwadron import get_specifications
 
 
 class ProductSearchTests(APITestCase):
@@ -20,3 +25,13 @@ class ProductSearchTests(APITestCase):
     def test_missing_product_returns_404(self):
         response = self.client.get("/api/products/999/")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
+
+class SpecificationsParserTests(SimpleTestCase):
+    def test_reads_names_and_values(self):
+        html = (
+            '<section class="product-features">'
+            "<dl><dt>Kolor</dt><dd>Czarny</dd></dl>"
+            "</section>"
+        )
+        soup = BeautifulSoup(html, "html.parser")
+        self.assertEqual(get_specifications(soup), {"Kolor": "Czarny"})

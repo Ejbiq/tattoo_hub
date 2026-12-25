@@ -46,6 +46,16 @@ def get_product_links(category_url):
     # Removes duplicates and keeps the original order
     return list(dict.fromkeys(links))
 
+def get_specifications(soup):
+    """Return product parameters as a dictionary."""
+    specifications = {}
+    for name_tag in soup.select("section.product-features dt"):
+        value_tag = name_tag.find_next_sibling("dd")
+        if value_tag:
+            name = name_tag.get_text(strip=True)
+            specifications[name] = value_tag.get_text(" ", strip=True)
+    return specifications
+
 def scrape_product(url):
     soup = fetch_soup(url)
     name = get_meta(soup, "og:title")
@@ -59,4 +69,5 @@ def scrape_product(url):
         "description": get_meta(soup, "og:description"),
         "price": Decimal(price).quantize(Decimal("0.01")),
         "is_available": get_meta(soup, "og:availability") == "instock",
+        "specifications": get_specifications(soup),
     }

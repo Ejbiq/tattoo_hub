@@ -3,16 +3,17 @@ import time
 import requests
 from django.core.management.base import BaseCommand, CommandError
 
-from catalog.scrapers.kwadron import get_product_links, scrape_product
+from catalog.scrapers import SCRAPERS
 from catalog.services import save_product
 
 DELAY_SECONDS = 2
 
 
 class Command(BaseCommand):
-    help = "Import products from a Kwadron website."
+    help = "Import products from a shop category."
 
     def add_arguments(self, parser):
+        parser.add_argument("shop", choices=SCRAPERS)
         parser.add_argument("url")
         parser.add_argument("--category", required=True)
         parser.add_argument("--limit", type=int, default=10)
@@ -21,20 +22,20 @@ class Command(BaseCommand):
         if options["limit"] < 1:
             raise CommandError("Limit must be greater than 0.")
 
+        scraper = SCRAPERS[options["shop"]]()
         try:
-            links = get_product_links(options["url"])
+            links = scraper.get_product_links(options["url"])
         except (ValueError, requests.RequestException) as error:
             raise CommandError(error)
-
         if not links:
             raise CommandError("No product links found.")
 
         for link in links[: options["limit"]]:
-            time.sleep(DELAY_SECONDS)  # Do not overload the shop server
+            time.sleep(DELAY_SECONDS)
             try:
-                data = scrape_product(link)
+                data = scraper.scrape_product(link)
                 product = save_product(
-                    link, data, "Kwadron", options["category"]
+                    link, data, scraper.shop_name, options["category"]
                 )
             except (ValueError, requests.RequestException) as error:
                 self.stderr.write(f"Skipped {link}: {error}")

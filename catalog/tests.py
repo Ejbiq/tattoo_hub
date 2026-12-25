@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 from django.test import SimpleTestCase
 
 from .models import Product
-from .scrapers.kwadron import get_specifications
+from .scrapers import KwadronScraper
 
 
 class ProductSearchTests(APITestCase):
@@ -34,4 +34,6 @@ class SpecificationsParserTests(SimpleTestCase):
             "</section>"
         )
         soup = BeautifulSoup(html, "html.parser")
-        self.assertEqual(get_specifications(soup), {"Kolor": "Czarny"})
+        self.assertEqual(
+            KwadronScraper().get_specifications(soup), {"Kolor": "Czarny"}
+        )

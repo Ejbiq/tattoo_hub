@@ -1,0 +1,26 @@
+# Virtual environment
+tattoo_venv/
+
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Django
+db.sqlite3
+*.log
+/staticfiles/
+/media/
+
+# Tests
+.coverage
+htmlcov/
+
+# Editor and OS
+.vscode/
+Thumbs.db
+.DS_Store

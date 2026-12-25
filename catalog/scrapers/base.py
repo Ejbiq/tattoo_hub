@@ -1,3 +1,4 @@
+import time
 from decimal import Decimal
 from functools import cached_property
 from urllib.parse import urldefrag
@@ -13,6 +14,7 @@ TIMEOUT = 10
 class PrestaShopScraper:
     shop_name = ""
     base_url = ""
+    categories = {}
     specifications_selector = ""
     links_selector = ".product-miniature a[href*='.html']"
 
@@ -47,6 +49,17 @@ class PrestaShopScraper:
             for tag in soup.select(self.links_selector)
         ]
         return list(dict.fromkeys(links))
+
+    def get_all_product_links(self, category_url, max_pages=100):
+        links = {}  # A dict keeps order and removes duplicates
+        for page in range(1, max_pages + 1):
+            time.sleep(2)
+            found = self.get_product_links(f"{category_url}?page={page}")
+            new_links = [link for link in found if link not in links]
+            if not new_links:
+                break
+            links.update(dict.fromkeys(new_links))
+        return list(links)
 
     def get_specifications(self, soup):
         if not self.specifications_selector:

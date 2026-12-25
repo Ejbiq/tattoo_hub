@@ -6,7 +6,7 @@ from bs4 import BeautifulSoup
 from django.test import SimpleTestCase
 
 from .models import Product
-from .scrapers import KwadronScraper
+from .scrapers import DziarajScraper, KwadronScraper
 
 
 class ProductSearchTests(APITestCase):
@@ -36,4 +36,16 @@ class SpecificationsParserTests(SimpleTestCase):
         soup = BeautifulSoup(html, "html.parser")
         self.assertEqual(
             KwadronScraper().get_specifications(soup), {"Kolor": "Czarny"}
+        )
+
+    def test_reads_dziaraj_specifications(self):
+        html = (
+            '<ul id="cechy"><li>'
+            '<span class="fname">Kolor</span>'
+            '<span class="fvalue">czarny</span>'
+            "</li></ul>"
+        )
+        soup = BeautifulSoup(html, "html.parser")
+        self.assertEqual(
+            DziarajScraper().get_specifications(soup), {"Kolor": "czarny"}
         )

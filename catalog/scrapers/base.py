@@ -49,6 +49,8 @@ class PrestaShopScraper:
         return list(dict.fromkeys(links))
 
     def get_specifications(self, soup):
+        if not self.specifications_selector:
+            return {}
         specifications = {}
         for name_tag in soup.select(self.specifications_selector):
             value_tag = name_tag.find_next_sibling("dd")

@@ -15,6 +15,7 @@ class Command(BaseCommand):
         parser.add_argument("shop", choices=SCRAPERS)
         parser.add_argument("--max-pages", type=int, default=100)
         parser.add_argument("--skip-existing", action="store_true")
+        parser.add_argument("--limit", type=int)
 
     def handle(self, *args, **options):
         scraper = SCRAPERS[options["shop"]]()
@@ -29,12 +30,16 @@ class Command(BaseCommand):
             except (ValueError, requests.RequestException) as error:
                 self.stderr.write(f"Category {name} failed: {error}")
                 continue
-            self.stdout.write(f"{name}: {len(links)} products")
+            self.stdout.write(f"{name or 'Sitemap'}: {len(links)} products")
             for link in links:
                 product_categories.setdefault(link, []).append(name)
 
         # Step 2: scrape every product only once
-        total = len(product_categories)
+        if options["limit"]:
+            product_categories = dict(
+                list(product_categories.items())[: options["limit"]]
+            )
+            total = len(product_categories)
         for number, (link, names) in enumerate(product_categories.items(), 1):
             offer = Offer.objects.filter(url=link).first()
             if offer and options["skip_existing"]:
@@ -49,6 +54,7 @@ class Command(BaseCommand):
                     continue
 
             for name in names:
-                category, _ = Category.objects.get_or_create(name=name)
-                product.categories.add(category)
+                if name:
+                    category, _ = Category.objects.get_or_create(name=name)
+                    product.categories.add(category)
             self.stdout.write(f"[{number}/{total}] {product.name}")

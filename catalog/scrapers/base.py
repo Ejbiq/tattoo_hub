@@ -1,7 +1,7 @@
 import time
 from decimal import Decimal
 from functools import cached_property
-from urllib.parse import urldefrag
+from urllib.parse import urldefrag, urljoin
 
 import requests
 from bs4 import BeautifulSoup
@@ -22,7 +22,9 @@ class PrestaShopScraper:
     @cached_property
     def robots(self):
         response = requests.get(
-            f"{self.base_url}robots.txt", headers=HEADERS, timeout=TIMEOUT
+            urljoin(self.base_url, "/robots.txt"),
+            headers=HEADERS,
+            timeout=TIMEOUT,
         )
         if response.status_code == 404:
             return Protego.parse("")

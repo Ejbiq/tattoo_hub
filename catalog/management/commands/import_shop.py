@@ -14,14 +14,14 @@ class Command(BaseCommand):
     def add_arguments(self, parser):
         parser.add_argument("shop", choices=SCRAPERS)
         parser.add_argument("--max-pages", type=int, default=100)
-        parser.add_argument("--skip-existing", action="store_true")
         parser.add_argument("--limit", type=int)
+        parser.add_argument("--skip-existing", action="store_true")
 
     def handle(self, *args, **options):
         scraper = SCRAPERS[options["shop"]]()
         product_categories = {}
 
-        # Step 1: collect links from all categories
+        # Step 1: collect product links
         for name, path in scraper.categories.items():
             try:
                 links = scraper.get_all_product_links(
@@ -34,12 +34,13 @@ class Command(BaseCommand):
             for link in links:
                 product_categories.setdefault(link, []).append(name)
 
-        # Step 2: scrape every product only once
         if options["limit"]:
             product_categories = dict(
                 list(product_categories.items())[: options["limit"]]
             )
-            total = len(product_categories)
+
+        # Step 2: scrape every product only once
+        total = len(product_categories)
         for number, (link, names) in enumerate(product_categories.items(), 1):
             offer = Offer.objects.filter(url=link).first()
             if offer and options["skip_existing"]:

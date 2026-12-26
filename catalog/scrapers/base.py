@@ -15,6 +15,7 @@ class PrestaShopScraper:
     shop_name = ""
     base_url = ""
     categories = {}
+    page_param = "page"
     specifications_selector = ""
     links_selector = ".product-miniature a[href*='.html']"
 
@@ -42,6 +43,9 @@ class PrestaShopScraper:
         tag = soup.find("meta", property=name)
         return tag.get("content", "").strip() if tag else ""
 
+    def get_availability(self, soup):
+        return self.get_meta(soup, "og:availability") == "instock"
+
     def get_product_links(self, category_url):
         soup = self.fetch_soup(category_url)
         links = [
@@ -54,7 +58,9 @@ class PrestaShopScraper:
         links = {}  # A dict keeps order and removes duplicates
         for page in range(1, max_pages + 1):
             time.sleep(2)
-            found = self.get_product_links(f"{category_url}?page={page}")
+            found = self.get_product_links(
+                f"{category_url}?{self.page_param}={page}"
+            )
             new_links = [link for link in found if link not in links]
             if not new_links:
                 break
@@ -84,5 +90,5 @@ class PrestaShopScraper:
             "description": self.get_meta(soup, "og:description"),
             "specifications": self.get_specifications(soup),
             "price": Decimal(price).quantize(Decimal("0.01")),
-            "is_available": self.get_meta(soup, "og:availability") == "instock",
+            "is_available": self.get_availability(soup),
         }

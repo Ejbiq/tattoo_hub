@@ -51,7 +51,7 @@ class PrestaShopScraper:
     def get_product_links(self, category_url):
         soup = self.fetch_soup(category_url)
         links = [
-            urldefrag(tag["href"]).url
+            urldefrag(urljoin(category_url, tag["href"])).url
             for tag in soup.select(self.links_selector)
         ]
         return list(dict.fromkeys(links))

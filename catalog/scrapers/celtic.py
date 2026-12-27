@@ -1,7 +1,9 @@
-from .base import PrestaShopScraper
+from .base import BaseScraper
+from .sitemap import SitemapMixin
 
 
-class CelticSupplyScraper(PrestaShopScraper):
+class CelticSupplyScraper(SitemapMixin, BaseScraper):
+    product_priority = "0.9"
     shop_name = "Celtic Supply"
     base_url = "https://www.celtic-supply.pl/"
     links_selector = ".product a.name"

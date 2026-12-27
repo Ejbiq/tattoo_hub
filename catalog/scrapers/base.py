@@ -11,7 +11,7 @@ USER_AGENT = "TattooHubBot/0.1 (student project)"
 HEADERS = {"User-Agent": USER_AGENT}
 TIMEOUT = 10
 
-class PrestaShopScraper:
+class BaseScraper:
     shop_name = ""
     base_url = ""
     categories = {}
@@ -48,6 +48,9 @@ class PrestaShopScraper:
     def get_availability(self, soup):
         return self.get_meta(soup, "og:availability") == "instock"
 
+    def get_price(self, soup):
+        return self.get_meta(soup, "product:price:amount")
+
     def get_product_links(self, category_url):
         soup = self.fetch_soup(category_url)
         links = [
@@ -83,7 +86,7 @@ class PrestaShopScraper:
     def scrape_product(self, url):
         soup = self.fetch_soup(url)
         name = self.get_meta(soup, "og:title")
-        price = self.get_meta(soup, "product:price:amount")
+        price = self.get_price(soup)
         if not name or not price:
             raise ValueError("Product name or price not found.")
         return {

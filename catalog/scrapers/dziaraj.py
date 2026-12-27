@@ -1,7 +1,7 @@
-from .base import PrestaShopScraper
+from .base import BaseScraper
 
 
-class DziarajScraper(PrestaShopScraper):
+class DziarajScraper(BaseScraper):
     shop_name = "Dziaraj"
     base_url = "https://dziaraj.pl/"
 

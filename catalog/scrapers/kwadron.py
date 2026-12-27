@@ -1,7 +1,7 @@
-from .base import PrestaShopScraper
+from .base import BaseScraper
 
 
-class KwadronScraper(PrestaShopScraper):
+class KwadronScraper(BaseScraper):
     shop_name = "Kwadron"
     base_url = "https://www.kwadron.pl/"
     specifications_selector = "section.product-features dt"

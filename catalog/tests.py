@@ -5,7 +5,7 @@ from bs4 import BeautifulSoup
 
 from django.test import SimpleTestCase
 
-from .models import Product
+from .models import Product, Offer, Shop
 from .scrapers import DziarajScraper, KwadronScraper
 
 
@@ -53,3 +53,17 @@ class SpecificationsParserTests(SimpleTestCase):
         self.assertEqual(
             DziarajScraper().get_specifications(soup), {"Kolor": "czarny"}
         )
+
+class PriceComparisonTests(APITestCase):
+    def test_returns_lowest_price_and_difference(self):
+        product = Product.objects.create(name="Black Ink")
+        for shop_name, price in [("Kwadron", 50), ("Dziaraj", 40)]:
+            Offer.objects.create(
+                product=product,
+                shop=Shop.objects.get(name=shop_name),
+                url=f"https://example.com/{shop_name}",
+                price=price,
+            )
+        response = self.client.get(f"/api/products/{product.id}/comparison/")
+        self.assertEqual(response.data["lowest_price"], "40.00")
+        self.assertEqual(response.data["price_difference"], "10.00")

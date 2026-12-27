@@ -14,9 +14,10 @@ def save_product(url, data, shop_name, category_name=None):
     offer = Offer.objects.filter(url=url).first()
     if offer:
         product = offer.product
-        for field, value in product_data.items():
-            setattr(product, field, value)
-        product.save()
+        if product.offers.count() == 1:
+            for field, value in product_data.items():
+                setattr(product, field, value)
+            product.save()
     else:
         product = Product.objects.create(**product_data)
 
@@ -34,3 +35,14 @@ def save_product(url, data, shop_name, category_name=None):
         product.categories.add(category)
 
     return product
+
+@transaction.atomic
+def merge_products(products):
+    target, *duplicates = products
+    for duplicate in duplicates:
+        duplicate.offers.update(product=target)
+        target.categories.add(*duplicate.categories.all())
+        target.specifications = {**duplicate.specifications, **target.specifications}
+        target.brand = target.brand or duplicate.brand
+        duplicate.delete()
+    target.save()

@@ -1,8 +1,12 @@
 from django.db.models import Prefetch, Q
+
 from rest_framework.viewsets import ReadOnlyModelViewSet
+from rest_framework.decorators import action
+from rest_framework.response import Response
 
 from .models import Offer, Product
-from .serializers import ProductSerializer, SearchParamsSerializer
+from .serializers import ProductSerializer, SearchParamsSerializer, OfferSerializer
+
 
 
 class ProductViewSet(ReadOnlyModelViewSet):
@@ -38,3 +42,17 @@ class ProductViewSet(ReadOnlyModelViewSet):
             offer_filters["offers__shop__name__iexact"] = shop
 
         return queryset.filter(**offer_filters).distinct()
+
+    @action(detail=True)
+    def comparison(self, request, pk=None):
+        product = self.get_object()
+        # Offers are already ordered by price
+        offers = [o for o in product.offers.all() if o.is_available]
+        if not offers:
+            return Response({"detail": "No available offers."}, status=404)
+        return Response({
+            "product": product.name,
+            "lowest_price": str(offers[0].price),
+            "price_difference": str(offers[-1].price - offers[0].price),
+            "offers": OfferSerializer(offers, many=True).data,
+        })

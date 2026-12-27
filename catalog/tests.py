@@ -26,6 +26,10 @@ class ProductSearchTests(APITestCase):
         response = self.client.get("/api/products/999/")
         self.assertEqual(response.status_code, status.HTTP_404_NOT_FOUND)
 
+    def test_words_can_be_in_any_order(self):
+        response = self.client.get("/api/products/", {"q": "500 inktrox"})
+        self.assertEqual(response.data["count"], 1)
+
 class SpecificationsParserTests(SimpleTestCase):
     def test_reads_names_and_values(self):
         html = (

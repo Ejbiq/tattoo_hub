@@ -16,10 +16,11 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import include, path
-from advisor.views import AdviceView
+from advisor.views import AdviceDetailView, AdviceView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/", include("catalog.urls")),
     path("api/advisor/", AdviceView.as_view(), name="advisor"),
+    path("api/advisor/<int:pk>/", AdviceDetailView.as_view()),
 ]

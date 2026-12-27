@@ -5,6 +5,8 @@ from rest_framework.test import APITestCase
 
 from catalog.models import Offer, Product, Shop
 
+from .tasks import generate_advice
+
 
 class AdviceTests(APITestCase):
     url = "/api/advisor/"
@@ -30,5 +32,10 @@ class AdviceTests(APITestCase):
         self.client.force_authenticate(
             get_user_model().objects.create_user(username="tester")
         )
-        response = self.client.post(self.url, self.data)
-        self.assertEqual(len(response.data["recommendations"]), 1)
+        with patch("advisor.views.generate_advice.delay") as delay:
+            response = self.client.post(self.url, self.data)
+        self.assertEqual(response.status_code, 202)
+
+        generate_advice(delay.call_args.args[0])  # Run the task directly
+        response = self.client.get(f"{self.url}{response.data['id']}/")
+        self.assertEqual(len(response.data["results"]), 1)

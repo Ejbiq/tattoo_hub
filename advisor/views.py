@@ -1,10 +1,11 @@
-import requests
+from rest_framework.generics import RetrieveAPIView
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from .serializers import AdviceRequestSerializer
-from .services import recommend
+from .models import Advice
+from .serializers import AdviceRequestSerializer, AdviceSerializer
+from .tasks import generate_advice
 
 
 class AdviceView(APIView):
@@ -13,13 +14,17 @@ class AdviceView(APIView):
     def post(self, request):
         serializer = AdviceRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        try:
-            results = recommend(
-                **serializer.validated_data, role=request.user.role
-            )
-        except (requests.RequestException, ValueError, KeyError):
-            return Response({"detail": "AI model is unavailable."}, status=503)
-        return Response({
-            "recommendations": results,
-            "disclaimer": "Podpowiedź AI. Sprawdź opis produktu w sklepie.",
-        })
+        advice = Advice.objects.create(
+            user=request.user, **serializer.validated_data
+        )
+        generate_advice.delay(advice.id)
+        return Response(AdviceSerializer(advice).data, status=202)
+
+
+class AdviceDetailView(RetrieveAPIView):
+    serializer_class = AdviceSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        # Users can only see their own requests
+        return Advice.objects.filter(user=self.request.user)

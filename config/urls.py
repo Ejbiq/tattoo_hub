@@ -19,6 +19,7 @@ from django.urls import include, path
 from advisor.views import AdviceDetailView, AdviceView
 from django.conf import settings
 from django.conf.urls.static import static
+from accounts.views import RegisterView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -26,6 +27,9 @@ urlpatterns = [
     path("api/advisor/", AdviceView.as_view(), name="advisor"),
     path("api/advisor/<int:pk>/", AdviceDetailView.as_view()),
     path("api/knowledge/", include("knowledge.urls")),
+    path("api/register/", RegisterView.as_view(), name="register"),
+    path("api/auth/", include("rest_framework.urls")),
+    path("api/community/", include("community.urls")),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -49,6 +49,7 @@ INSTALLED_APPS = [
     "rest_framework",
     "advisor.apps.AdvisorConfig",
     "knowledge.apps.KnowledgeConfig",
+    "community.apps.CommunityConfig"
 ]
 
 MIDDLEWARE = [
@@ -147,3 +148,6 @@ CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
 
 MEDIA_URL = "media/"
 MEDIA_ROOT = BASE_DIR / "media"
+
+LOGIN_REDIRECT_URL = "/api/community/posts/"
+LOGOUT_REDIRECT_URL = "/api/community/posts/"

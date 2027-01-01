@@ -12,3 +12,9 @@ class User(AbstractUser):
         choices=Role.choices,
         default=Role.BEGINNER,
     )
+
+    is_verified = models.BooleanField(default=False)
+
+    @property
+    def is_verified_artist(self):
+        return self.role == self.Role.TATTOO_ARTIST and self.is_verified

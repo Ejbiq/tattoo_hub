@@ -9,5 +9,5 @@ class IsArtistOrReadOnly(BasePermission):
         if request.method == "DELETE":
             return user.is_staff
         return user.is_authenticated and (
-            user.is_staff or user.role == "tattoo_artist"
+            user.is_staff or user.is_verified_artist
         )

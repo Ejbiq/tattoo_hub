@@ -12,11 +12,14 @@ class NamedEntry(models.Model):
     def __str__(self):
         return self.name
 
+
 class Style(NamedEntry):
     pass
 
+
 class NeedleType(NamedEntry):
     code = models.CharField(max_length=10, blank=True)
+
 
 class Artist(NamedEntry):
     instagram_url = models.URLField(blank=True)
@@ -25,11 +28,11 @@ class Artist(NamedEntry):
         "catalog.Product", related_name="artists", blank=True
     )
 
+
 class StylePhoto(models.Model):
-    style = models.ForeignKey(
-        Style, on_delete=models.CASCADE, related_name="photos"
-    )
-    artist = models.ForeignKey(
-        Artist, on_delete=models.SET_NULL, null=True, blank=True
-    )
+    style = models.ForeignKey(Style, on_delete=models.CASCADE, related_name="photos")
+    artist = models.ForeignKey(Artist, on_delete=models.SET_NULL, null=True, blank=True)
     image = models.ImageField(upload_to="styles/")
+
+    def __str__(self):
+        return f"Photo of {self.style}"

@@ -8,6 +8,7 @@ class StylePhotoSerializer(serializers.ModelSerializer):
         model = StylePhoto
         fields = ["id", "image", "artist"]
 
+
 class StyleSerializer(serializers.ModelSerializer):
     photos = StylePhotoSerializer(many=True, read_only=True)
 
@@ -16,10 +17,12 @@ class StyleSerializer(serializers.ModelSerializer):
         fields = ["id", "name", "description", "photos", "artists"]
         read_only_fields = ["artists"]
 
+
 class NeedleTypeSerializer(serializers.ModelSerializer):
     class Meta:
         model = NeedleType
         fields = "__all__"
+
 
 class ArtistSerializer(serializers.ModelSerializer):
     class Meta:

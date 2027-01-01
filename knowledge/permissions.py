@@ -8,6 +8,4 @@ class IsArtistOrReadOnly(BasePermission):
         user = request.user
         if request.method == "DELETE":
             return user.is_staff
-        return user.is_authenticated and (
-            user.is_staff or user.is_verified_artist
-        )
+        return user.is_authenticated and (user.is_staff or user.is_verified_artist)

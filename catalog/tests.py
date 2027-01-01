@@ -1,11 +1,9 @@
+from bs4 import BeautifulSoup
+from django.test import SimpleTestCase
 from rest_framework import status
 from rest_framework.test import APITestCase
 
-from bs4 import BeautifulSoup
-
-from django.test import SimpleTestCase
-
-from .models import Product, Offer, Shop
+from .models import Offer, Product, Shop
 from .scrapers import DziarajScraper, KwadronScraper
 
 
@@ -30,6 +28,7 @@ class ProductSearchTests(APITestCase):
         response = self.client.get("/api/products/", {"q": "500 inktrox"})
         self.assertEqual(response.data["count"], 1)
 
+
 class SpecificationsParserTests(SimpleTestCase):
     def test_reads_names_and_values(self):
         html = (
@@ -38,9 +37,7 @@ class SpecificationsParserTests(SimpleTestCase):
             "</section>"
         )
         soup = BeautifulSoup(html, "html.parser")
-        self.assertEqual(
-            KwadronScraper().get_specifications(soup), {"Kolor": "Czarny"}
-        )
+        self.assertEqual(KwadronScraper().get_specifications(soup), {"Kolor": "Czarny"})
 
     def test_reads_dziaraj_specifications(self):
         html = (
@@ -50,9 +47,8 @@ class SpecificationsParserTests(SimpleTestCase):
             "</li></ul>"
         )
         soup = BeautifulSoup(html, "html.parser")
-        self.assertEqual(
-            DziarajScraper().get_specifications(soup), {"Kolor": "czarny"}
-        )
+        self.assertEqual(DziarajScraper().get_specifications(soup), {"Kolor": "czarny"})
+
 
 class PriceComparisonTests(APITestCase):
     def test_returns_lowest_price_and_difference(self):

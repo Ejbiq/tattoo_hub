@@ -36,6 +36,7 @@ def save_product(url, data, shop_name, category_name=None):
 
     return product
 
+
 @transaction.atomic
 def merge_products(products):
     target, *duplicates = products

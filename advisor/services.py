@@ -39,11 +39,10 @@ def get_candidates(query, budget, limit=12):
     )
 
     return list(
-        queryset.distinct().prefetch_related(
-            Prefetch("offers", queryset=offers)
-        )[:limit]
+        queryset.distinct().prefetch_related(Prefetch("offers", queryset=offers))[
+            :limit
+        ]
     )
-
 
 
 def recommend(query, budget, role):

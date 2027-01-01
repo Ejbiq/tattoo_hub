@@ -1,12 +1,10 @@
 from django.db.models import Prefetch, Q
-
-from rest_framework.viewsets import ReadOnlyModelViewSet
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from rest_framework.viewsets import ReadOnlyModelViewSet
 
 from .models import Offer, Product
-from .serializers import ProductSerializer, SearchParamsSerializer, OfferSerializer
-
+from .serializers import OfferSerializer, ProductSerializer, SearchParamsSerializer
 
 
 class ProductViewSet(ReadOnlyModelViewSet):
@@ -50,9 +48,11 @@ class ProductViewSet(ReadOnlyModelViewSet):
         offers = [o for o in product.offers.all() if o.is_available]
         if not offers:
             return Response({"detail": "No available offers."}, status=404)
-        return Response({
-            "product": product.name,
-            "lowest_price": str(offers[0].price),
-            "price_difference": str(offers[-1].price - offers[0].price),
-            "offers": OfferSerializer(offers, many=True).data,
-        })
+        return Response(
+            {
+                "product": product.name,
+                "lowest_price": str(offers[0].price),
+                "price_difference": str(offers[-1].price - offers[0].price),
+                "offers": OfferSerializer(offers, many=True).data,
+            }
+        )

@@ -10,6 +10,7 @@ SYSTEM_PROMPT = (
     "Answer in simple, correct Polish. If you are not sure, say so."
 )
 
+
 def ask_model(prompt, schema):
     """Send a prompt to Ollama and return the answer as a dictionary."""
     response = requests.post(

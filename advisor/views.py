@@ -14,9 +14,7 @@ class AdviceView(APIView):
     def post(self, request):
         serializer = AdviceRequestSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        advice = Advice.objects.create(
-            user=request.user, **serializer.validated_data
-        )
+        advice = Advice.objects.create(user=request.user, **serializer.validated_data)
         generate_advice.delay(advice.id)
         return Response(AdviceSerializer(advice).data, status=202)
 

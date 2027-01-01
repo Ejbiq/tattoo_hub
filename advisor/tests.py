@@ -25,10 +25,12 @@ class AdviceTests(APITestCase):
             url="https://example.com/vaseline",
             price=20,
         )
-        ask_model.return_value = {"recommendations": [
-            {"product_id": product.id, "reason": "ok"},
-            {"product_id": 999999, "reason": "made up"},
-        ]}
+        ask_model.return_value = {
+            "recommendations": [
+                {"product_id": product.id, "reason": "ok"},
+                {"product_id": 999999, "reason": "made up"},
+            ]
+        }
         self.client.force_authenticate(
             get_user_model().objects.create_user(username="tester")
         )

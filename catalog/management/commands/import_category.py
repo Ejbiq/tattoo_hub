@@ -26,7 +26,7 @@ class Command(BaseCommand):
         try:
             links = scraper.get_product_links(options["url"])
         except (ValueError, requests.RequestException) as error:
-            raise CommandError(error)
+            raise CommandError(error) from error
         if not links:
             raise CommandError("No product links found.")
 

@@ -11,6 +11,6 @@ def generate_advice(advice_id):
     try:
         advice.results = recommend(advice.query, advice.budget, advice.user.role)
         advice.status = Advice.Status.DONE
-    except (requests.RequestException, ValueError, KeyError):
+    except requests.RequestException, ValueError, KeyError:
         advice.status = Advice.Status.FAILED
     advice.save(update_fields=["results", "status"])

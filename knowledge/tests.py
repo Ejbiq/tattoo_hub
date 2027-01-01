@@ -6,7 +6,9 @@ class StylePermissionTests(APITestCase):
     url = "/api/knowledge/styles/"
 
     def create_style_as(self, role):
-        user = get_user_model().objects.create_user(username=role, role=role, is_verified=True)
+        user = get_user_model().objects.create_user(
+            username=role, role=role, is_verified=True
+        )
         self.client.force_authenticate(user)
         return self.client.post(self.url, {"name": "Blackwork"})
 

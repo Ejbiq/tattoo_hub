@@ -13,11 +13,13 @@ class IsAuthorOrReadOnly(BasePermission):
             or request.user.is_staff
         )
 
+
 class IsVerifiedArtistToCreate(BasePermission):
     def has_permission(self, request, view):
         if view.action != "create":
             return True
         return request.user.is_staff or request.user.is_verified_artist
+
 
 class CommentViewSet(ModelViewSet):
     queryset = Comment.objects.select_related("author")
@@ -27,11 +29,10 @@ class CommentViewSet(ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(author=self.request.user)
 
+
 class PostViewSet(CommentViewSet):
     queryset = Post.objects.select_related("author").prefetch_related(
         "comments__author"
     )
     serializer_class = PostSerializer
-    permission_classes = [
-        IsAuthenticated, IsVerifiedArtistToCreate, IsAuthorOrReadOnly
-    ]
+    permission_classes = [IsAuthenticated, IsVerifiedArtistToCreate, IsAuthorOrReadOnly]

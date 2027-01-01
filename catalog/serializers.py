@@ -18,8 +18,13 @@ class ProductSerializer(serializers.ModelSerializer):
     class Meta:
         model = Product
         fields = [
-            "id", "name", "brand", "description",
-            "specifications", "categories", "offers",
+            "id",
+            "name",
+            "brand",
+            "description",
+            "specifications",
+            "categories",
+            "offers",
         ]
 
 

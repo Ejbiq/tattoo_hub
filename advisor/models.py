@@ -16,3 +16,6 @@ class Advice(models.Model):
     )
     results = models.JSONField(default=list, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"{self.user}: {self.query}"

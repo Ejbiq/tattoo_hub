@@ -14,13 +14,17 @@ class Command(BaseCommand):
         )
         with open("products.csv", "w", newline="", encoding="utf-8-sig") as file:
             writer = csv.writer(file, delimiter=";")
-            writer.writerow(
-                ["product_id", "name", "brand", "shop", "price", "url"]
-            )
+            writer.writerow(["product_id", "name", "brand", "shop", "price", "url"])
             for offer in offers:
                 product = offer.product
-                writer.writerow([
-                    product.id, product.name, product.brand,
-                    offer.shop.name, offer.price, offer.url,
-                ])
+                writer.writerow(
+                    [
+                        product.id,
+                        product.name,
+                        product.brand,
+                        offer.shop.name,
+                        offer.price,
+                        offer.url,
+                    ]
+                )
         self.stdout.write(self.style.SUCCESS(f"Exported: {offers.count()}"))

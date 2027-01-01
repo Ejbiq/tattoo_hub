@@ -11,6 +11,7 @@ USER_AGENT = "TattooHubBot/0.1 (student project)"
 HEADERS = {"User-Agent": USER_AGENT}
 TIMEOUT = 10
 
+
 class BaseScraper:
     shop_name = ""
     base_url = ""
@@ -63,9 +64,7 @@ class BaseScraper:
         links = {}  # A dict keeps order and removes duplicates
         for page in range(1, max_pages + 1):
             time.sleep(2)
-            found = self.get_product_links(
-                f"{category_url}?{self.page_param}={page}"
-            )
+            found = self.get_product_links(f"{category_url}?{self.page_param}={page}")
             new_links = [link for link in found if link not in links]
             if not new_links:
                 break

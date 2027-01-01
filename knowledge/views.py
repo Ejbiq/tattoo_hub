@@ -10,10 +10,12 @@ class StyleViewSet(ModelViewSet):
     serializer_class = StyleSerializer
     permission_classes = [IsArtistOrReadOnly]
 
+
 class NeedleTypeViewSet(ModelViewSet):
     queryset = NeedleType.objects.all()
     serializer_class = NeedleTypeSerializer
     permission_classes = [IsArtistOrReadOnly]
+
 
 class ArtistViewSet(ModelViewSet):
     queryset = Artist.objects.prefetch_related("styles", "products")

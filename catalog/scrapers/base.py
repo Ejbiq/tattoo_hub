@@ -95,4 +95,5 @@ class BaseScraper:
             "specifications": self.get_specifications(soup),
             "price": Decimal(price).quantize(Decimal("0.01")),
             "is_available": self.get_availability(soup),
+            "image_url": self.get_meta(soup, "og:image"),
         }

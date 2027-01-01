@@ -27,6 +27,7 @@ def save_product(url, data, shop_name, category_name=None):
             **offer_data,
             "product": product,
             "shop": Shop.objects.get(name=shop_name),
+            "image_url": product_data.pop("image_url", ""),
         },
     )
 

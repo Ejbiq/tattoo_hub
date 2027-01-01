@@ -23,6 +23,7 @@ class NeedleType(NamedEntry):
 
 class Artist(NamedEntry):
     instagram_url = models.URLField(blank=True)
+    photo = models.ImageField(upload_to="artists/", blank=True)
     styles = models.ManyToManyField(Style, related_name="artists", blank=True)
     products = models.ManyToManyField(
         "catalog.Product", related_name="artists", blank=True

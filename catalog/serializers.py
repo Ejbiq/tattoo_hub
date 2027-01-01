@@ -8,7 +8,7 @@ class OfferSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Offer
-        fields = ["shop", "price", "is_available", "url", "updated_at"]
+        fields = ["shop", "price", "is_available", "url", "updated_at", "image_url"]
 
 
 class ProductSerializer(serializers.ModelSerializer):

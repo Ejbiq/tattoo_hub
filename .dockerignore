@@ -1,0 +1,8 @@
+.git
+.env
+tattoo_venv
+__pycache__
+db.sqlite3
+media
+data.json
+*.csv

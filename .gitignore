@@ -26,3 +26,6 @@ products.csv
 .vscode/
 Thumbs.db
 .DS_Store
+
+#JSON
+data.json

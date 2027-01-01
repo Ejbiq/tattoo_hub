@@ -17,10 +17,15 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import include, path
 from advisor.views import AdviceDetailView, AdviceView
+from django.conf import settings
+from django.conf.urls.static import static
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path("api/", include("catalog.urls")),
     path("api/advisor/", AdviceView.as_view(), name="advisor"),
     path("api/advisor/<int:pk>/", AdviceDetailView.as_view()),
+    path("api/knowledge/", include("knowledge.urls")),
 ]
+
+urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)

@@ -47,7 +47,8 @@ INSTALLED_APPS = [
     "accounts.apps.AccountsConfig",
     "catalog.apps.CatalogConfig",
     "rest_framework",
-    "advisor.apps.AdvisorConfig"
+    "advisor.apps.AdvisorConfig",
+    "knowledge.apps.KnowledgeConfig",
 ]
 
 MIDDLEWARE = [
@@ -143,3 +144,6 @@ OLLAMA_URL = os.getenv("OLLAMA_URL", "http://localhost:11434")
 OLLAMA_MODEL = os.getenv("OLLAMA_MODEL", "qwen3:8b")
 
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL", "redis://localhost:6379/0")
+
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
